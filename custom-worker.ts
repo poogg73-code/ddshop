@@ -1,4 +1,3 @@
-// @ts-expect-error - generated at build time
 import { default as handler } from "./.open-next/worker.js";
 
 type ScheduledController = { cron: string; scheduledTime: number };

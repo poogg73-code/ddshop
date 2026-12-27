@@ -1,3 +1,3 @@
-- **Status:** Cloudflare Cron now runs through the root `custom-worker.ts` scheduled wrapper and calls `/api/cron/release-expired-stock` every five minutes.
-- **Done:** Set Wrangler `main` to the wrapper, hardened the GET route with JSON error handling, and granted the service role access to the expired-reservation RPC.
-- **Build:** `npx opennextjs-cloudflare build` succeeds; changes are being committed and pushed.
+- **Status:** Google OAuth returns to the active site origin on `ddshop.qd-service.app`, Workers domains, and localhost.
+- **Done:** Login uses the current browser origin for `/auth/callback`; callback exchanges the code and safely redirects within the current request origin.
+- **Build:** `npm run build` passes; changes are ready for commit and push.
