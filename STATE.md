@@ -1,3 +1,3 @@
-- **Status:** Smart seller tools, order fulfillment helpers, sales analytics, and customer product sharing/watchlist are implemented.
-- **Done:** Added SKU/caption/size presets, address parser, tracking-chat copy, batch labels, dead-stock/flash sale/analytics, R2 cleanup wiring, and reserved-stock alerts; fixed R2 env alias and API error handling.
-- **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass; apply `supabase/system-audit-upgrades.sql` to enable reserved-product visibility and Realtime watch notifications.
+- **Status:** Smart seller tools and customer sharing/watchlist are implemented; admin orders and staff pages now read through authenticated session clients.
+- **Done:** Removed service-role client dependency from `/admin/orders`, `/admin/staff`, and label-print page reads to prevent server render failures when the service key is unavailable; staff/admin access remains guarded by `requireAdminRole` and RLS.
+- **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass. Existing `supabase/system-audit-upgrades.sql` is still required for reserved-product visibility and Realtime watch notifications.

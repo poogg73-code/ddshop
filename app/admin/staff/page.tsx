@@ -1,13 +1,11 @@
 import { updateStaffMember } from "./actions";
 import { requireAdminRole } from "@/lib/admin/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function AdminStaffPage({ searchParams }: PageProps<"/admin/staff">) {
-  const { user } = await requireAdminRole(["admin"]);
+  const { user, supabase } = await requireAdminRole(["admin"]);
   const params = await searchParams;
   const query = (typeof params.q === "string" ? params.q : "").trim().slice(0, 120);
-  const admin = createAdminClient();
-  let request = admin.from("profiles").select("id,email,full_name,role,is_active,updated_at").order("updated_at", { ascending: false }).limit(100);
+  let request = supabase.from("profiles").select("id,email,full_name,role,is_active,updated_at").order("updated_at", { ascending: false }).limit(100);
   if (query) request = request.ilike("email", `%${query}%`);
   const { data: profiles, error } = await request;
 
