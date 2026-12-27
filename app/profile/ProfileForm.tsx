@@ -98,8 +98,9 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
   const isStaffOrAdmin = profile.role === "admin" || profile.role === "staff";
 
   return (
-    <main className="min-h-screen bg-cream py-8 px-4">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <main className="min-h-screen bg-cream px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div><p className="mb-2 text-[9px] uppercase tracking-[.24em] text-stone-500">YOUR DD SHOP ACCOUNT</p><h1 className="font-display text-4xl font-medium tracking-[-.05em] text-charcoal">โปรไฟล์ของคุณ</h1></div>
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -113,7 +114,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             {isStaffOrAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full bg-badge-kr-bg text-badge-kr-text px-3.5 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-charcoal transition hover:bg-stone-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 หลังบ้าน (Admin)
@@ -130,13 +131,13 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           </div>
         </div>
 
-        <section className="bg-card rounded-2xl border border-stone-200/80 shadow-sm p-6 sm:p-8">
+        <section className="rounded-[1.5rem] border border-stone-200/70 bg-white/80 p-6 sm:p-8">
           <div className="flex items-center gap-3 pb-6 border-b border-stone-100">
             <div className="w-11 h-11 rounded-full bg-badge-kr-bg text-badge-kr-text flex items-center justify-center">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-charcoal">โปรไฟล์ของฉัน</h1>
+              <h2 className="font-display text-xl font-medium text-charcoal">โปรไฟล์ของฉัน</h2>
               <p className="text-sm text-stone-500">{profile.email}</p>
             </div>
           </div>
@@ -350,7 +351,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3 px-6 transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-6 py-3 font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isSaving ? "กำลังบันทึก..." : "บันทึกข้อมูล"}

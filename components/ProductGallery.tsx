@@ -24,7 +24,7 @@ export default function ProductGallery({
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80 shadow-xs">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1.5rem] border border-stone-200/70 bg-[#ECE8E2]">
         {activeImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -39,7 +39,7 @@ export default function ProductGallery({
         )}
 
         {/* Signature Yellow Price Tag */}
-        <div className="absolute top-4 left-4 rounded-xl bg-price-tag text-price-text font-bold text-lg sm:text-xl px-3.5 py-1.5 shadow-md">
+        <div className="absolute left-4 top-4 rounded-full border border-white/70 bg-[#FAF8F5]/90 px-3.5 py-1.5 font-display text-lg font-semibold text-charcoal backdrop-blur-sm sm:text-xl">
           {formatPrice(price)}
         </div>
 
@@ -63,7 +63,7 @@ export default function ProductGallery({
               onClick={() => setActiveIndex(idx)}
               className={`relative w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                 idx === activeIndex
-                  ? "border-primary ring-2 ring-primary/20"
+                  ? "border-charcoal ring-2 ring-charcoal/10"
                   : "border-stone-200 opacity-75 hover:opacity-100"
               }`}
             >

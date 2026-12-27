@@ -101,11 +101,11 @@ async function ProductDetailContent({
 
   return (
     <div className="min-h-screen bg-cream pb-24 sm:pb-12">
-      <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone-200/70">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#FAF8F5]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-charcoal transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 transition-colors hover:text-charcoal"
           >
             <ArrowLeft className="w-4 h-4" />
             กลับหน้าร้าน
@@ -116,7 +116,7 @@ async function ProductDetailContent({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pt-9">
         {/* Desktop Split 2 Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <ProductGallery
@@ -126,7 +126,7 @@ async function ProductDetailContent({
             status={product.status}
           />
 
-          <div className="bg-card rounded-2xl border border-stone-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="space-y-6 rounded-[1.5rem] border border-stone-200/70 bg-white/80 p-5 sm:p-8">
             {/* Badges */}
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -151,10 +151,10 @@ async function ProductDetailContent({
 
             {/* Title & Signature Yellow Price Tag */}
             <div className="space-y-3">
-              <h1 className="text-2xl sm:text-3xl font-bold text-charcoal leading-snug">
+              <h1 className="font-display text-3xl font-medium leading-tight tracking-[-.045em] text-charcoal sm:text-4xl">
                 {product.title}
               </h1>
-              <div className="inline-flex items-center gap-2 rounded-xl bg-price-tag text-price-text font-bold text-2xl px-4 py-2 shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-cream px-4 py-2 font-display text-2xl font-semibold text-charcoal">
                 <Tag className="w-5 h-5" />
                 <span>{formatPrice(product.price)}</span>
               </div>

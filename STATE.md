@@ -1,3 +1,3 @@
-- **Status:** Smart seller tools and customer sharing/watchlist are implemented; admin orders and staff pages now read through authenticated session clients.
-- **Done:** Removed service-role client dependency from `/admin/orders`, `/admin/staff`, and label-print page reads to prevent server render failures when the service key is unavailable; staff/admin access remains guarded by `requireAdminRole` and RLS.
+- **Status:** DD SHOP storefront uses a Korean/Japanese editorial boutique theme while retaining catalog filters, cart, product detail, checkout, profile, and admin links.
+- **Done:** Added the editorial hero, sticky glass header, horizontal category tabs, compact filter drawer, responsive two/four-column product cards, second-image hover, refined empty state, and coordinated cart/checkout/profile/product-detail styling.
 - **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass. Existing `supabase/system-audit-upgrades.sql` is still required for reserved-product visibility and Realtime watch notifications.

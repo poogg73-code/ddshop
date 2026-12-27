@@ -2,7 +2,7 @@
 
 :root {
   --background: #FAF8F5;
-  --foreground: #292524;
+  --foreground: #1C1917;
 }
 
 @theme inline {
@@ -12,12 +12,12 @@
   /* Boutique Brand Palette */
   --color-cream: #FAF8F5;
   --color-card: #FFFFFF;
-  --color-primary: #F43F5E;
-  --color-rose-accent: #F43F5E;
-  --color-charcoal: #292524;
+  --color-primary: #1C1917;
+  --color-rose-accent: #967C68;
+  --color-charcoal: #1C1917;
 
   /* Signature Yellow Price Tag */
-  --color-price-tag: #FACC15;
+  --color-price-tag: #EDE7DF;
   --color-price-text: #1C1917;
 
   /* Pastel Style & Condition Badges */
@@ -40,6 +40,23 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+::selection { background: #d8cec1; color: #1c1917; }
+
+.editorial-hero-image {
+  background-color: #76675c;
+  background-image: var(--hero-image, radial-gradient(ellipse at 76% 42%, #c5b7a9 0%, transparent 28%), linear-gradient(118deg, #4f4842 0%, #85796e 48%, #d3c8bc 100%));
+  background-position: center 42%;
+  background-size: cover;
+  transform: scale(1.015);
+}
+
+.editorial-hero-overlay {
+  background: linear-gradient(90deg, rgb(26 23 21 / 76%) 0%, rgb(34 30 27 / 55%) 45%, rgb(33 28 24 / 9%) 100%), linear-gradient(0deg, rgb(20 18 16 / 38%), transparent 35%);
+}
+
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
 
 .storefront-shell {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
