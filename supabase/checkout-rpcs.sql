@@ -40,7 +40,7 @@ begin
   if v_updated <> v_expected then
     raise exception 'Product reservation expired or changed' using errcode = '40001';
   end if;
-  update public.orders set payment_status = 'paid', slip_url = p_slip_url, slip_ref = trim(p_slip_ref)
+  update public.orders set payment_status = 'paid', paid_at = now(), slip_url = p_slip_url, slip_ref = trim(p_slip_ref)
    where id = p_order_id;
   return p_order_id;
 end;

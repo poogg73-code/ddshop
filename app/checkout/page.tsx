@@ -12,6 +12,7 @@ type QrState = { qr: string; amount: number };
 export default function CheckoutPage() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
+  const [configuredShippingFee, setConfiguredShippingFee] = useState(Number(process.env.NEXT_PUBLIC_SHIPPING_FEE ?? 50));
   const [shippingType, setShippingType] = useState<ShippingType>("standard_ship");
   const [address, setAddress] = useState<ShippingAddress>({ recipient_name: "", phone: "", address_line: "", subdistrict: "", district: "", province: "", postal_code: "" });
   const [order, setOrder] = useState<Order | null>(null);
@@ -23,10 +24,12 @@ export default function CheckoutPage() {
     const supabase = createClient(); const cart = readCart();
     if (!cart.length) { router.replace("/cart"); return; }
     void (async () => {
-      const [{ data: userData }, { data: profile }, { data: productRows }] = await Promise.all([
+      const [{ data: userData }, { data: profile }, { data: productRows }, { data: storeSettings }] = await Promise.all([
         supabase.auth.getUser(), supabase.from("profiles").select("default_address").maybeSingle(),
         supabase.from("products").select(PUBLIC_PRODUCT_COLUMNS).in("id", cart.map((line) => line.productId)).returns<Product[]>(),
+        supabase.from("store_settings").select("shipping_fee").eq("id", true).maybeSingle(),
       ]);
+      if (storeSettings && Number.isFinite(Number(storeSettings.shipping_fee))) setConfiguredShippingFee(Number(storeSettings.shipping_fee));
       if (!userData.user) { router.replace("/login?next=/checkout"); return; }
       if (profile?.default_address) setAddress(profile.default_address);
       const validProducts = (productRows ?? []).filter((item) => item.status === "available");
@@ -38,7 +41,7 @@ export default function CheckoutPage() {
     })();
   }, [router]);
   const subtotal = products.reduce((sum, item) => sum + Number(item.price), 0);
-  const shippingFee = shippingType === "hold_for_merge" ? 0 : Number(process.env.NEXT_PUBLIC_SHIPPING_FEE ?? 50);
+  const shippingFee = shippingType === "hold_for_merge" ? 0 : configuredShippingFee;
   async function createOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {

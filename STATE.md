@@ -1,3 +1,3 @@
-- **Status:** DD SHOP storefront uses a Korean/Japanese editorial boutique theme while retaining catalog filters, cart, product detail, checkout, profile, and admin links.
-- **Done:** Added the editorial hero, sticky glass header, horizontal category tabs, compact filter drawer, responsive two/four-column product cards, second-image hover, refined empty state, and coordinated cart/checkout/profile/product-detail styling.
-- **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass. Existing `supabase/system-audit-upgrades.sql` is still required for reserved-product visibility and Realtime watch notifications.
+- **Status:** Storefront settings, finance preferences, accounting reports, and a separate tax workspace are implemented for admin users.
+- **Done:** Added persisted logo/Hero/content/shipping settings, admin image uploads, paid-at tracking, monthly/quarterly/fiscal-year journal CSV exports, expense entry, and VAT/WHT registers. Existing Supabase database migration `supabase/admin-settings-accounting.sql` was run successfully in SQL Editor.
+- **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass. VAT output is marked as an estimate when sale records do not store invoice-level VAT snapshots; exports require accountant review.

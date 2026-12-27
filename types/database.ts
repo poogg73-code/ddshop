@@ -90,6 +90,60 @@ export type Order = {
   tracking_number: string | null;
   processed_by: string | null;
   created_at: string;
+  paid_at: string | null;
+}
+
+export type StoreSettings = {
+  id: boolean;
+  brand_name: string;
+  brand_tagline: string;
+  logo_url: string | null;
+  hero_kicker: string;
+  hero_title: string;
+  hero_emphasis: string;
+  hero_subtitle: string;
+  hero_image_url: string | null;
+  location_text: string;
+  promise_text: string;
+  hero_cta_label: string;
+  collection_title: string;
+  collection_subtitle: string;
+  footer_tagline: string;
+  shipping_fee: number;
+  updated_at: string;
+}
+
+export type FinanceSettings = {
+  id: boolean;
+  business_name: string;
+  tax_id: string | null;
+  business_type: "individual" | "company" | "partnership";
+  fiscal_year_start_month: number;
+  vat_registered: boolean;
+  vat_rate: number;
+  prices_include_vat: boolean;
+  vat_effective_from: string | null;
+  accounting_basis: "cash" | "accrual";
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export type BusinessExpense = {
+  id: string;
+  expense_date: string;
+  category: "inventory" | "shipping" | "packaging" | "platform_fee" | "marketing" | "rent" | "utilities" | "professional_fee" | "equipment" | "other";
+  description: string;
+  payee: string | null;
+  document_number: string | null;
+  tax_invoice_number: string | null;
+  amount_before_tax: number;
+  input_vat: number;
+  input_vat_claimable: boolean;
+  withholding_tax: number;
+  payment_method: "cash" | "bank_transfer" | "card" | "promptpay" | "other";
+  notes: string | null;
+  created_by: string;
+  created_at: string;
 }
 
 export type OrderItem = {
@@ -197,6 +251,7 @@ export interface Database {
           tracking_number?: string | null;
           processed_by?: string | null;
           created_at?: string;
+          paid_at?: string | null;
         };
         Update: {
           id?: string;
@@ -214,6 +269,7 @@ export interface Database {
           tracking_number?: string | null;
           processed_by?: string | null;
           created_at?: string;
+          paid_at?: string | null;
         };
         Relationships: [];
       };
@@ -251,6 +307,24 @@ export interface Database {
           details?: Json | null;
           created_at?: string;
         };
+        Relationships: [];
+      };
+      store_settings: {
+        Row: StoreSettings;
+        Insert: Partial<StoreSettings>;
+        Update: Partial<StoreSettings>;
+        Relationships: [];
+      };
+      finance_settings: {
+        Row: FinanceSettings;
+        Insert: Partial<FinanceSettings>;
+        Update: Partial<FinanceSettings>;
+        Relationships: [];
+      };
+      business_expenses: {
+        Row: BusinessExpense;
+        Insert: Omit<BusinessExpense, "id" | "created_at"> & { id?: string; created_at?: string };
+        Update: Partial<Omit<BusinessExpense, "id" | "created_by" | "created_at">>;
         Relationships: [];
       };
     };
