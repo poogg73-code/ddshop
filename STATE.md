@@ -1,3 +1,3 @@
-- **Status:** Google OAuth returns to the active site origin on `ddshop.qd-service.app`, Workers domains, and localhost.
-- **Done:** Login uses the current browser origin for `/auth/callback`; callback exchanges the code and safely redirects within the current request origin.
-- **Build:** `npm run build` passes; changes are ready for commit and push.
+- **Status:** `/admin` now redirects to `/admin/products` after successful staff/admin authentication.
+- **Done:** Added the App Router index page at `app/admin/page.tsx`; retained the OpenNext generated-worker type-check fix.
+- **Build:** OpenNext build passed after the generated import fix; changes are being committed and pushed.

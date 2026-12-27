@@ -1,3 +1,4 @@
+// @ts-ignore -- .open-next/worker.js is generated after Next's type-check step.
 import { default as handler } from "./.open-next/worker.js";
 
 type ScheduledController = { cron: string; scheduledTime: number };
