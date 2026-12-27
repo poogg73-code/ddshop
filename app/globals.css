@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAF8F5;
+  --foreground: #292524;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Boutique Brand Palette */
+  --color-cream: #FAF8F5;
+  --color-card: #FFFFFF;
+  --color-primary: #F43F5E;
+  --color-rose-accent: #F43F5E;
+  --color-charcoal: #292524;
+
+  /* Signature Yellow Price Tag */
+  --color-price-tag: #FACC15;
+  --color-price-text: #1C1917;
+
+  /* Pastel Style & Condition Badges */
+  --color-badge-kr-bg: #FCE7F3;
+  --color-badge-kr-text: #BE185D;
+  --color-badge-jp-bg: #DCFCE7;
+  --color-badge-jp-text: #15803D;
+  --color-badge-cn-bg: #FFEDD5;
+  --color-badge-cn-text: #C2410C;
+  --color-badge-cond-bg: #E0F2FE;
+  --color-badge-cond-text: #0369A1;
+
+  /* Typography */
+  --font-sans: var(--font-prompt), var(--font-plus-jakarta-sans), sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), var(--font-prompt), sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.storefront-shell {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.storefront-filter-control {
+  min-height: 44px;
+}
+
+.storefront-filter-sheet {
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.storefront-mobile-nav {
+  min-height: calc(3.5rem + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (min-width: 640px) {
+  .storefront-shell {
+    padding-bottom: 2.5rem;
+  }
+}
