@@ -20,15 +20,20 @@ interface ProductPageProps {
 }
 
 async function getProductBySku(rawSku: string): Promise<Product | null> {
-  const sku = decodeURIComponent(rawSku);
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("products")
-    .select("*")
-    .eq("sku", sku)
-    .single<Product>();
+  try {
+    const sku = decodeURIComponent(rawSku);
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("sku", sku)
+      .single<Product>();
 
-  return data ?? null;
+    if (error) return null;
+    return data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({

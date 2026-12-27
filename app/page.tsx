@@ -7,15 +7,24 @@ import type { Product } from "@/types/database";
 
 async function StorefrontLoader() {
   await connection();
-  const supabase = createPublicClient();
+  let initialProducts: Product[] = [];
 
-  const { data } = await supabase
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .returns<Product[]>();
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .returns<Product[]>();
 
-  return <StorefrontCatalog initialProducts={data ?? []} />;
+    if (!error && Array.isArray(data)) {
+      initialProducts = data;
+    }
+  } catch {
+    initialProducts = [];
+  }
+
+  return <StorefrontCatalog initialProducts={initialProducts} />;
 }
 
 export default function HomePage() {
