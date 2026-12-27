@@ -113,11 +113,11 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           <div className="flex items-center gap-3">
             {isStaffOrAdmin && (
               <Link
-                href="/admin"
+                href="/admin/products"
                 className="inline-flex items-center gap-1.5 rounded-full bg-badge-kr-bg text-badge-kr-text px-3.5 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                เข้าหลังบ้าน ({profile.role})
+                จัดการร้านค้า (Admin)
               </Link>
             )}
             <button

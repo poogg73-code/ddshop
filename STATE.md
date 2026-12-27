@@ -1,3 +1,3 @@
-- **Status:** `/admin` now redirects to `/admin/products` after successful staff/admin authentication.
-- **Done:** Added the App Router index page at `app/admin/page.tsx`; retained the OpenNext generated-worker type-check fix.
-- **Build:** OpenNext build passed after the generated import fix; changes are being committed and pushed.
+- **Status:** `/admin` redirects to `/admin/products`; active admin and staff see a direct shop-management button on their profile.
+- **Done:** Profile role is read from `profiles`; only `admin` and `staff` see the `/admin/products` link.
+- **Build:** `npm run build` passes; changes are being committed and pushed.
