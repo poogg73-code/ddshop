@@ -1,3 +1,3 @@
-- **Status:** Admin area uses a shared top navigation and a live Supabase dashboard for authorized staff and admins.
-- **Done:** Added product/order/staff navigation, 2FA route menu exclusion, store/profile quick links, email search, and customer/staff/admin role management with audit logging.
-- **Build:** `npm run build` passes; changes are ready for commit and push.
+- **Status:** Smart seller tools, order fulfillment helpers, sales analytics, and customer product sharing/watchlist are implemented.
+- **Done:** Added SKU/caption/size presets, address parser, tracking-chat copy, batch labels, dead-stock/flash sale/analytics, R2 cleanup wiring, and reserved-stock alerts; fixed R2 env alias and API error handling.
+- **Build:** `npm run build` and `npx opennextjs-cloudflare build` pass; apply `supabase/system-audit-upgrades.sql` to enable reserved-product visibility and Realtime watch notifications.

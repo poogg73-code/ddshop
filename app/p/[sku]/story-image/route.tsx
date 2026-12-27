@@ -3,21 +3,24 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { loadPromptFont } from "@/lib/og-font";
 import {
   CATEGORY_LABELS,
+  STATUS_META,
   STYLE_META,
   formatPrice,
 } from "@/lib/product-labels";
 import type { Product } from "@/types/database";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/public-products";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ sku: string }> },
 ) {
   const { sku: rawSku } = await params;
   const sku = decodeURIComponent(rawSku);
+  const currentHost = new URL(request.url).host;
 
   const supabase = createPublicClient();
   const [{ data: product }, fontBold] = await Promise.all([
-    supabase.from("products").select("*").eq("sku", sku).single<Product>(),
+    supabase.from("products").select(PUBLIC_PRODUCT_COLUMNS).eq("sku", sku).single<Omit<Product, "reserved_by" | "created_by">>(),
     loadPromptFont(700),
   ]);
 
@@ -30,6 +33,12 @@ export async function GET(
     : undefined;
 
   const styleMeta = STYLE_META[product.style];
+  const statusMeta = STATUS_META[product.status];
+  const statusColors = product.status === "available"
+    ? { bg: "#D1FAE5", fg: "#166534" }
+    : product.status === "reserved"
+      ? { bg: "#FEF3C7", fg: "#92400E" }
+      : { bg: "#E7E5E4", fg: "#57534E" };
   const coverImage = product.images?.[0];
 
   const image = new ImageResponse(
@@ -75,7 +84,7 @@ export async function GET(
                 color: "#78716C",
               }}
             >
-              ddshop.qd-service.app
+                {currentHost}
             </div>
           </div>
 
@@ -202,6 +211,7 @@ export async function GET(
               {`SKU: ${product.sku}`}
             </div>
           </div>
+          <div style={{ display: "flex", alignSelf: "flex-start", backgroundColor: statusColors.bg, color: statusColors.fg, padding: "8px 18px", borderRadius: 999, fontSize: 24, fontWeight: 700 }}>{statusMeta.label}</div>
         </div>
       </div>
     ),

@@ -74,7 +74,6 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           province: address.province.trim(),
           postal_code: address.postal_code.trim(),
         },
-        updated_at: new Date().toISOString(),
       })
       .eq("id", profile.id);
 

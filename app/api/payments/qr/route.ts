@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
+  try {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
@@ -16,4 +17,7 @@ export async function POST(request: Request) {
   const payload = promptpay(account, { amount: Number(order.total_amount) });
   const dataUrl = await QRCode.toDataURL(payload, { errorCorrectionLevel: "M", margin: 2, width: 320 });
   return NextResponse.json({ qr: dataUrl, amount: Number(order.total_amount) });
+  } catch {
+    return NextResponse.json({ error: "สร้าง QR ชำระเงินไม่สำเร็จ กรุณาลองใหม่" }, { status: 503 });
+  }
 }

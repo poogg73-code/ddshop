@@ -25,8 +25,8 @@ export async function saveTracking(formData: FormData) {
   const { user } = await requireAdminRole(); const orderId = String(formData.get("order_id") ?? ""); const tracking = String(formData.get("tracking_number") ?? "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(orderId) || tracking.length > 100) throw new Error("ข้อมูล tracking ไม่ถูกต้อง");
   const admin = createAdminClient();
-  const { data: before } = await admin.from("orders").select("tracking_number,fulfillment_status").eq("id", orderId).maybeSingle();
-  if (!before) throw new Error("ไม่พบออเดอร์");
+  const { data: before } = await admin.from("orders").select("tracking_number,fulfillment_status,shipping_type,merged_into_order_id,payment_status").eq("id", orderId).maybeSingle();
+  if (!before || before.shipping_type !== "standard_ship" || before.merged_into_order_id || before.payment_status !== "paid") throw new Error("ออเดอร์นี้ยังไม่พร้อมบันทึก Tracking");
   const { error } = await admin.from("orders").update({ tracking_number: tracking || null, fulfillment_status: tracking ? "shipped" : "packed", processed_by: user.id }).eq("id", orderId);
   if (error) throw new Error("บันทึกเลข Tracking ไม่สำเร็จ");
   await admin.from("admin_audit_logs").insert({ actor_id: user.id, action: "orders.tracking_updated", target_id: orderId, details: { previous: before.tracking_number, tracking_number: tracking || null } });
@@ -35,7 +35,7 @@ export async function saveTracking(formData: FormData) {
 
 export async function cleanupOldSoldProductImages() {
   const { user } = await requireAdminRole(["admin"]); const admin = createAdminClient();
-  const config = { accountId: process.env.R2_ACCOUNT_ID, accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET_NAME, publicUrl: process.env.R2_PUBLIC_URL?.replace(/\/$/, "") };
+  const config = { accountId: process.env.R2_ACCOUNT_ID, accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET_NAME, publicUrl: (process.env.R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL)?.replace(/\/$/, "") };
   if (!config.accountId || !config.accessKeyId || !config.secretAccessKey || !config.bucket || !config.publicUrl) throw new Error("ยังไม่ได้ตั้งค่า Cloudflare R2");
   const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const { data: oldPaidOrders, error } = await admin.from("orders").select("id").eq("payment_status", "paid").lt("created_at", cutoff);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Product } from "@/types/database";
 import { addToCart, readCart, writeCart, type CartLine } from "@/lib/cart";
 import { createClient } from "@/lib/supabase/client";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/public-products";
 
 export default function CartPage() {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -19,18 +20,20 @@ export default function CartPage() {
       initial.length
         ? supabase
             .from("products")
-            .select("*")
+            .select(PUBLIC_PRODUCT_COLUMNS)
             .in(
               "id",
               initial.map((line) => line.productId),
             )
+            .returns<Product[]>()
         : Promise.resolve({ data: [], error: null }),
       supabase
         .from("products")
-        .select("*")
+        .select(PUBLIC_PRODUCT_COLUMNS)
         .eq("status", "available")
         .order("created_at", { ascending: false })
-        .limit(30),
+        .limit(30)
+        .returns<Product[]>(),
     ]).then(([cartResult, availableResult]) => {
       if (cartResult.error || availableResult.error) {
         setError("โหลดสินค้าไม่สำเร็จ");

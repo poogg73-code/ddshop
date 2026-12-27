@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Order, Product, ShippingAddress, ShippingType } from "@/types/database";
 import { readCart, writeCart } from "@/lib/cart";
 import { createClient } from "@/lib/supabase/client";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/public-products";
 
 type QrState = { qr: string; amount: number };
 export default function CheckoutPage() {
@@ -24,7 +25,7 @@ export default function CheckoutPage() {
     void (async () => {
       const [{ data: userData }, { data: profile }, { data: productRows }] = await Promise.all([
         supabase.auth.getUser(), supabase.from("profiles").select("default_address").maybeSingle(),
-        supabase.from("products").select("*").in("id", cart.map((line) => line.productId)),
+        supabase.from("products").select(PUBLIC_PRODUCT_COLUMNS).in("id", cart.map((line) => line.productId)).returns<Product[]>(),
       ]);
       if (!userData.user) { router.replace("/login?next=/checkout"); return; }
       if (profile?.default_address) setAddress(profile.default_address);

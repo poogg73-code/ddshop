@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public";
 import StorefrontCatalog from "@/components/StorefrontCatalog";
 import type { Product } from "@/types/database";
+import { PUBLIC_PRODUCT_COLUMNS, withPrivateFieldsOmitted, type PublicProduct } from "@/lib/public-products";
 
 async function StorefrontLoader() {
   await connection();
@@ -13,12 +14,12 @@ async function StorefrontLoader() {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PUBLIC_PRODUCT_COLUMNS)
       .order("created_at", { ascending: false })
-      .returns<Product[]>();
+      .returns<PublicProduct[]>();
 
     if (!error && Array.isArray(data)) {
-      initialProducts = data;
+      initialProducts = data.map(withPrivateFieldsOmitted);
     }
   } catch {
     initialProducts = [];

@@ -197,7 +197,7 @@ create policy profiles_admin_update on public.profiles for update to authenticat
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 create policy products_public_read_available on public.products for select to anon, authenticated
-  using (status = 'available' or (select public.is_staff_or_admin()));
+  using (status in ('available', 'reserved') or (select public.is_staff_or_admin()));
 create policy products_staff_insert on public.products for insert to authenticated
   with check ((select public.is_staff_or_admin()) and (created_by is null or created_by = (select auth.uid())));
 create policy products_staff_update on public.products for update to authenticated

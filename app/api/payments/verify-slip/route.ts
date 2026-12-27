@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 type EasySlipResult = { status?: number; message?: string; data?: { transRef?: string; amount?: { amount?: number } } };
 export async function POST(request: Request) {
+  try {
   const sessionClient = await createClient();
   const { data: { user } } = await sessionClient.auth.getUser();
   if (!user) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
@@ -37,4 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: duplicate ? "สลิปนี้ถูกใช้ไปแล้ว" : "ยืนยันออเดอร์ไม่สำเร็จ สินค้าถูกเก็บไว้ตามเวลาจองเดิม" }, { status: duplicate ? 409 : 409 });
   }
   return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "ระบบยืนยันการชำระเงินไม่พร้อมใช้งานชั่วคราว" }, { status: 503 });
+  }
 }

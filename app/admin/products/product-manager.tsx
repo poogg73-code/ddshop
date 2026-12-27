@@ -14,6 +14,23 @@ const blank: Draft = { sku: "", title: "", description: "", style: "korean", cat
 const styles: ProductStyle[] = ["korean", "japanese", "chinese"];
 const categories: ProductCategory[] = ["dress", "top", "skirt", "pants", "outerwear"];
 const sizes: ProductSizeLabel[] = ["F", "S", "M", "L", "XL"];
+const styleCodes: Record<ProductStyle, string> = { korean: "KR", japanese: "JP", chinese: "CN" };
+const categoryCodes: Record<ProductCategory, string> = { dress: "DRS", top: "TOP", skirt: "SKT", pants: "PNT", outerwear: "OWT" };
+const sizePresets: Array<{ label: string; size: ProductSizeLabel; chest: number; waist: number; length: number }> = [
+  { label: "S", size: "S", chest: 34, waist: 26, length: 24 },
+  { label: "M", size: "M", chest: 36, waist: 28, length: 25 },
+  { label: "L", size: "L", chest: 38, waist: 30, length: 26 },
+  { label: "Oversize", size: "XL", chest: 42, waist: 38, length: 28 },
+];
+function nextSku(style: ProductStyle, category: ProductCategory, products: Product[], currentSku = "") {
+  const prefix = `${styleCodes[style]}-${categoryCodes[category]}-`;
+  const matching = products.map((product) => product.sku).concat(currentSku);
+  const max = matching.reduce((highest, sku) => {
+    const match = sku.match(new RegExp(`^${prefix}(\\d+)$`));
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+  return `${prefix}${String(max + 1).padStart(3, "0")}`;
+}
 
 export async function imageToWebp(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file);
@@ -44,7 +61,29 @@ export function ProductManager({ products }: { products: Product[] }) {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [captionCopied, setCaptionCopied] = useState(false);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
+
+  function generateSku() {
+    set("sku", nextSku(draft.style, draft.category, products, draft.sku));
+  }
+
+  async function copyCaption() {
+    const link = `${window.location.origin}/p/${encodeURIComponent(draft.sku)}`;
+    const measurements = [draft.chest_inch && `อก ${draft.chest_inch} นิ้ว`, draft.waist_inch && `เอว ${draft.waist_inch} นิ้ว`, draft.length_inch && `ยาว ${draft.length_inch} นิ้ว`].filter(Boolean).join(" · ");
+    const caption = [
+      `✨ ${draft.title || "สินค้าใหม่จาก DD SHOP"}`,
+      `${styles.find((style) => style === draft.style)?.toUpperCase()} · ${draft.size_label}${measurements ? ` · ${measurements}` : ""}`,
+      draft.condition_badge ? `สภาพ: ${draft.condition_badge}` : "",
+      `ราคา ฿${Number(draft.price || 0).toLocaleString("th-TH")}`,
+      `ชิ้นเดียวในร้าน รหัส ${draft.sku}`,
+      `ดูรายละเอียด/สั่งซื้อ: ${link}`,
+      "#DDShop #เสื้อผ้ามือสอง #แฟชั่นเกาหลี #แฟชั่นญี่ปุ่น",
+    ].filter(Boolean).join("\n");
+    await navigator.clipboard.writeText(caption);
+    setCaptionCopied(true);
+    setTimeout(() => setCaptionCopied(false), 1800);
+  }
 
   function edit(product: Product) {
     setDraft({ id: product.id, sku: product.sku, title: product.title, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: product.images });
@@ -52,7 +91,7 @@ export function ProductManager({ products }: { products: Product[] }) {
   }
   function duplicate(product: Product) {
     edit(product);
-    setDraft({ id: undefined, sku: `${product.sku}-COPY`, title: `${product.title} (สำเนา)`, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: [...product.images] });
+    setDraft({ id: undefined, sku: nextSku(product.style, product.category, products), title: `${product.title} (สำเนา)`, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: [...product.images] });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -75,15 +114,17 @@ export function ProductManager({ products }: { products: Product[] }) {
       <h2 className="mb-5 text-xl font-semibold">{draft.id ? "แก้ไขสินค้า" : "เพิ่มสินค้า"}</h2>
       {message && <p role="status" className="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{message}</p>}
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm">SKU<input required value={draft.sku} onChange={(e) => set("sku", e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>
+        <div className="text-sm"><label htmlFor="product-sku">SKU</label><div className="mt-1 flex gap-2"><input id="product-sku" required value={draft.sku} onChange={(e) => set("sku", e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2.5" /><button type="button" onClick={generateSku} className="shrink-0 rounded-lg border border-primary/30 px-3 text-xs font-medium text-primary">สร้าง SKU</button></div></div>
         <label className="text-sm">ชื่อสินค้า<input required value={draft.title} onChange={(e) => set("title", e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>
         <label className="text-sm">สไตล์<select value={draft.style} onChange={(e) => set("style", e.target.value as ProductStyle)} className="mt-1 w-full rounded-lg border p-2.5">{styles.map((v) => <option key={v}>{v}</option>)}</select></label>
         <label className="text-sm">ประเภท<select value={draft.category} onChange={(e) => set("category", e.target.value as ProductCategory)} className="mt-1 w-full rounded-lg border p-2.5">{categories.map((v) => <option key={v}>{v}</option>)}</select></label>
         <label className="text-sm">ไซส์<select value={draft.size_label} onChange={(e) => set("size_label", e.target.value as ProductSizeLabel)} className="mt-1 w-full rounded-lg border p-2.5">{sizes.map((v) => <option key={v}>{v}</option>)}</select></label>
         <label className="text-sm">ราคา (บาท)<input required type="number" min="0" step="0.01" value={draft.price} onChange={(e) => set("price", e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>
         {([ ["chest_inch", "อก (นิ้ว)"], ["waist_inch", "เอว (นิ้ว)"], ["length_inch", "ความยาว (นิ้ว)"] ] as const).map(([key, label]) => <label key={key} className="text-sm">{label}<input type="number" min="0" step="0.1" value={draft[key]} onChange={(e) => set(key, e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>)}
+        <div className="sm:col-span-2"><p className="mb-2 text-xs font-medium text-stone-500">แม่แบบสัดส่วนมาตรฐาน (แก้ตัวเลขหลังเลือกได้)</p><div className="flex flex-wrap gap-2">{sizePresets.map((preset) => <button key={preset.label} type="button" onClick={() => setDraft((current) => ({ ...current, size_label: preset.size, chest_inch: String(preset.chest), waist_inch: String(preset.waist), length_inch: String(preset.length) }))} className="rounded-full border bg-white px-3 py-1.5 text-xs hover:border-primary hover:text-primary">{preset.label} · อก {preset.chest}" เอว {preset.waist}" ยาว {preset.length}"</button>)}</div></div>
         <label className="text-sm sm:col-span-2">สภาพ / ป้ายกำกับ<input value={draft.condition_badge} onChange={(e) => set("condition_badge", e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>
         <label className="text-sm sm:col-span-2">รายละเอียด<textarea rows={3} value={draft.description} onChange={(e) => set("description", e.target.value)} className="mt-1 w-full rounded-lg border p-2.5" /></label>
+        <div className="rounded-xl border border-rose-100 bg-rose-50/60 p-4 sm:col-span-2"><p className="text-sm font-semibold">แคปชันขายพร้อมแชร์</p><p className="mt-1 text-xs text-stone-600">สร้างข้อความสำหรับ Facebook, Instagram, TikTok และ LINE OpenChat จากข้อมูลสินค้า</p><button type="button" onClick={copyCaption} disabled={!draft.sku} className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50">{captionCopied ? "คัดลอกแล้ว ✓" : "คัดลอกแคปชัน"}</button></div>
         <label className="text-sm sm:col-span-2">รูปสินค้า (จะแปลงเป็น WebP ไม่เกิน 1080px, quality 0.8)<input type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="mt-1 block w-full rounded-lg border p-2.5" /></label>
         <div className="flex flex-wrap gap-3 sm:col-span-2"><button disabled={busy} className="rounded-xl bg-primary px-5 py-3 font-medium text-white disabled:opacity-50">{busy ? "กำลังบันทึก..." : draft.id ? "บันทึกการแก้ไข" : "เพิ่มสินค้า"}</button><button type="button" onClick={() => { setDraft(blank); setFiles([]); setMessage(""); }} className="rounded-xl border px-5 py-3">ล้างฟอร์ม</button></div>
       </form>

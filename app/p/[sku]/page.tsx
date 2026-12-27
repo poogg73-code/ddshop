@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, Loader2, Ruler, ShoppingBag, Tag } from "lucide-react";
+import { ArrowLeft, Loader2, Ruler, Tag } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
   CATEGORY_LABELS,
@@ -13,6 +13,9 @@ import {
 } from "@/lib/product-labels";
 import ProductGallery from "@/components/ProductGallery";
 import IgStoryButton from "@/components/IgStoryButton";
+import { ProductBuyButton, ShareProductButton } from "@/components/ProductActionButtons";
+import { ReservationWatchlist } from "@/components/ReservationWatchlist";
+import { PUBLIC_PRODUCT_COLUMNS, withPrivateFieldsOmitted } from "@/lib/public-products";
 import type { Product } from "@/types/database";
 
 interface ProductPageProps {
@@ -25,12 +28,12 @@ async function getProductBySku(rawSku: string): Promise<Product | null> {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(PUBLIC_PRODUCT_COLUMNS)
       .eq("sku", sku)
-      .single<Product>();
+      .single<Omit<Product, "reserved_by" | "created_by">>();
 
     if (error) return null;
-    return data ?? null;
+    return data ? withPrivateFieldsOmitted(data) : null;
   } catch {
     return null;
   }
@@ -95,7 +98,6 @@ async function ProductDetailContent({
 
   const styleMeta = STYLE_META[product.style];
   const statusMeta = STATUS_META[product.status];
-  const isAvailable = product.status === "available";
 
   return (
     <div className="min-h-screen bg-cream pb-24 sm:pb-12">
@@ -204,19 +206,12 @@ async function ProductDetailContent({
               </div>
             )}
 
+            {product.status === "reserved" && <ReservationWatchlist id={product.id} sku={product.sku} title={product.title} status={product.status} reservedUntil={product.reserved_until} />}
+
             {/* Desktop Actions */}
             <div className="pt-2 flex flex-col gap-3">
-              <button
-                type="button"
-                disabled={!isAvailable}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-rose-600 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold py-3.5 px-5 transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="w-5 h-5" />
-                {isAvailable
-                  ? `จองและสั่งซื้อทันที (${formatPrice(product.price)})`
-                  : statusMeta.label}
-              </button>
-
+              <ProductBuyButton productId={product.id} sku={product.sku} status={product.status} />
+              <ShareProductButton sku={product.sku} title={product.title} />
               <IgStoryButton sku={product.sku} />
             </div>
           </div>
@@ -228,14 +223,7 @@ async function ProductDetailContent({
         <div className="rounded-lg bg-price-tag text-price-text font-bold text-base px-3 py-1.5 shrink-0">
           {formatPrice(product.price)}
         </div>
-        <button
-          type="button"
-          disabled={!isAvailable}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary disabled:bg-stone-300 text-white font-semibold text-sm py-2.5 px-4"
-        >
-          <ShoppingBag className="w-4 h-4" />
-          {isAvailable ? "จองและสั่งซื้อ" : statusMeta.label}
-        </button>
+        <ProductBuyButton compact productId={product.id} sku={product.sku} status={product.status} />
       </div>
     </div>
   );

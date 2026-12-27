@@ -7,6 +7,7 @@ import {
   formatPrice,
 } from "@/lib/product-labels";
 import type { Product } from "@/types/database";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/public-products";
 
 export const alt = "DD SHOP Product Card";
 export const size = {
@@ -25,7 +26,7 @@ export default async function OpenGraphImage({
 
   const supabase = createPublicClient();
   const [{ data: product }, fontBold] = await Promise.all([
-    supabase.from("products").select("*").eq("sku", sku).single<Product>(),
+    supabase.from("products").select(PUBLIC_PRODUCT_COLUMNS).eq("sku", sku).single<Omit<Product, "reserved_by" | "created_by">>(),
     loadPromptFont(700),
   ]);
 
