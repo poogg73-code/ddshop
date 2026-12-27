@@ -1,3 +1,3 @@
-- **Status:** `/admin` redirects to `/admin/products`; active admin and staff see a direct shop-management button on their profile.
-- **Done:** Profile role is read from `profiles`; only `admin` and `staff` see the `/admin/products` link.
-- **Build:** `npm run build` passes; changes are being committed and pushed.
+- **Status:** Admin area uses a shared top navigation and a live Supabase dashboard for authorized staff and admins.
+- **Done:** Added product/order/staff navigation, 2FA route menu exclusion, store/profile quick links, email search, and customer/staff/admin role management with audit logging.
+- **Build:** `npm run build` passes; changes are ready for commit and push.

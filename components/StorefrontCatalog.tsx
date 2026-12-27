@@ -6,6 +6,7 @@ import {
   Home,
   RotateCcw,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   User,
@@ -24,6 +25,7 @@ import type {
   ProductCategory,
   ProductSizeLabel,
   ProductStyle,
+  UserRole,
 } from "@/types/database";
 
 interface StorefrontCatalogProps {
@@ -64,10 +66,20 @@ export default function StorefrontCatalog({
   const [chestRange, setChestRange] = useState<ChestRangeId>("all");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [staffRole, setStaffRole] = useState<Extract<UserRole, "admin" | "staff"> | null>(null);
 
   // Real-time product updates (new items, reserved, sold)
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
+    void (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: profile } = await supabase.from("profiles").select("role,is_active").eq("id", user.id).maybeSingle();
+      if (active && profile?.is_active && (profile.role === "admin" || profile.role === "staff")) {
+        setStaffRole(profile.role);
+      }
+    })();
     const channel = supabase
       .channel("storefront-products")
       .on(
@@ -91,6 +103,7 @@ export default function StorefrontCatalog({
       .subscribe();
 
     return () => {
+      active = false;
       supabase.removeChannel(channel);
     };
   }, []);
@@ -348,6 +361,7 @@ export default function StorefrontCatalog({
               <User className="w-3.5 h-3.5 text-primary" />
               โปรไฟล์
             </Link>
+            {staffRole && <Link href="/admin" className="hidden md:inline-flex items-center rounded-full bg-badge-kr-bg px-3.5 py-2 text-xs font-medium text-badge-kr-text hover:opacity-90">หลังบ้าน (Admin)</Link>}
           </div>
         </div>
       </header>
@@ -544,6 +558,7 @@ export default function StorefrontCatalog({
           <User className="w-5 h-5" />
           โปรไฟล์
         </Link>
+        {staffRole && <Link href="/admin" className="flex flex-col items-center gap-0.5 text-badge-kr-text text-[11px] font-medium"><ShieldCheck className="w-5 h-5" />หลังบ้าน</Link>}
       </nav>
     </div>
   );

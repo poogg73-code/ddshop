@@ -10,13 +10,13 @@ export async function updateStaffMember(formData: FormData) {
   const targetId = String(formData.get("target_id") ?? "");
   const role = String(formData.get("role") ?? "");
   const activeValue = String(formData.get("is_active") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === user.id || !["customer", "staff"].includes(role) || !["true", "false"].includes(activeValue)) {
+  if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === user.id || !["customer", "staff", "admin"].includes(role) || !["true", "false"].includes(activeValue)) {
     throw new Error("ข้อมูลพนักงานไม่ถูกต้อง");
   }
 
   const admin = createAdminClient();
   const { data: target, error: lookupError } = await admin.from("profiles").select("role,is_active").eq("id", targetId).maybeSingle();
-  if (lookupError || !target || !["staff", "customer"].includes(target.role)) {
+  if (lookupError || !target) {
     throw new Error("ไม่พบพนักงานที่แก้ไขได้");
   }
   const nextRole = role as UserRole;
