@@ -49,33 +49,29 @@ async function handleReleaseExpiredStock(request: Request) {
     );
   }
 
-  const nowIso = new Date().toISOString();
-  const admin = createAdminClient();
+  try {
+    const admin = createAdminClient();
+    const { data: releasedCount, error } = await admin.rpc(
+      "release_expired_product_reservations",
+    );
+    if (error) {
+      return NextResponse.json(
+        { error: "Failed to release expired stock" },
+        { status: 500 },
+      );
+    }
 
-  const { data: released, error } = await admin
-    .from("products")
-    .update({
-      status: "available",
-      reserved_by: null,
-      reserved_until: null,
-    })
-    .eq("status", "reserved")
-    .lte("reserved_until", nowIso)
-    .select("id, sku");
-
-  if (error) {
+    return NextResponse.json({
+      ok: true,
+      releasedCount: releasedCount ?? 0,
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
     return NextResponse.json(
-      { error: "Failed to release expired stock", details: error.message },
+      { error: "Cron handler is not configured correctly" },
       { status: 500 },
     );
   }
-
-  return NextResponse.json({
-    ok: true,
-    releasedCount: released?.length ?? 0,
-    releasedSkus: (released ?? []).map((item) => item.sku),
-    timestamp: nowIso,
-  });
 }
 
 export async function GET(request: Request) {

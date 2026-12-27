@@ -48,3 +48,4 @@ $$;
 
 revoke all on function public.complete_paid_order(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.complete_paid_order(uuid,text,text) to service_role;
+grant execute on function public.release_expired_product_reservations() to service_role;
