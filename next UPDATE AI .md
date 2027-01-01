@@ -111,6 +111,8 @@
 - หน้าจัดการสินค้ามีป้าย Draft/เหตุผลรีวิวกับปุ่มเผยแพร่ที่ถามยืนยัน; event log เก็บ draft-created/published
 - `supabase/product-drafts.sql` รันใน Supabase แล้ว; ต้องรัน `supabase/openbot-admin-settings.sql` ก่อนเปิดหน้า settings/pairing
 - `/admin/settings/openbot` ตั้งกติกาและออก/เพิกถอน token; `/api/openbot/v1/config` ให้ watcher โหลดค่า config
+- `/api/openbot/v1/images` รับ WebP ด้วย machine pairing token, `ingestion_key`, `image_index` และคืน R2 URL แบบ retry ซ้ำได้
+- คู่มือการตั้งค่า AUTO MACHINE อยู่ที่ `docs/OPENBOT-AUTO-MACHINE-GUIDE.md`; เป็น contract กลางเพราะยังต้องทราบ OpenBot runtime ก่อนทำคู่มือคลิกตาม UI
 - ยังไม่ได้ติดตั้ง folder watcher เพราะต้องทราบ runtime/OpenBot ที่อยู่บนเครื่อง AUTO MACHINE ก่อน
 
 ### ขอบเขตและการตั้งค่าเครื่อง

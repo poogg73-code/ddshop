@@ -15,5 +15,7 @@
 - **Implemented:** Admin-only `/admin/settings/openbot` configures enabled state, image bounds, price-source requirement, folder names and the requested local run time. The page explains that these values need a watcher on AUTO MACHINE to execute.
 - **Implemented:** `supabase/openbot-admin-settings.sql` adds settings, one-way-hashed machine pairings and run history. Pairing tokens are 256-bit random values shown once, expire within 90 days, and can be revoked.
 - **Implemented:** Bearer-authenticated `/api/openbot/v1/config` returns the safe watcher configuration. Draft intake accepts the scoped token only while enabled, checks expiry/revocation and logs created/duplicate/rejected/failed runs. The machine permission only creates Drafts; publishing stays behind Admin/Staff review.
+- **Implemented:** `/api/openbot/v1/images` accepts paired-token WebP uploads to R2 (8 MB limit), checks image signatures and uses a stable per-item/per-index object key so retries do not create duplicate R2 objects.
 - **Done:** `supabase/openbot-admin-settings.sql` was run successfully in the DD SHOP Supabase SQL Editor.
-- **Setup pending:** Open `/admin/settings/openbot`, enable intake, pair the AUTO MACHINE, and store the one-time token as a local secret. The folder watcher itself still must match the OpenBot runtime installed on that machine.
+- **Guide:** `docs/OPENBOT-AUTO-MACHINE-GUIDE.md` documents pairing, folders, PowerShell API examples, AI boundaries, retries and deploy setup.
+- **Setup pending:** Deploy the latest Worker, open `/admin/settings/openbot`, enable intake, pair the AUTO MACHINE, and store the one-time token as a local secret. The folder watcher itself still must match the OpenBot runtime installed on that machine.
