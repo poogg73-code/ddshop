@@ -43,6 +43,10 @@ export const STATUS_META: Record<
   ProductStatus,
   { label: string; badgeClass: string }
 > = {
+  draft: {
+    label: "รอตรวจสอบ",
+    badgeClass: "bg-violet-100 text-violet-800",
+  },
   available: {
     label: "พร้อมส่ง",
     badgeClass: "bg-emerald-100 text-emerald-800",

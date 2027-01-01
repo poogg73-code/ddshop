@@ -19,7 +19,7 @@ export type ProductCategory =
 
 export type ProductSizeLabel = "F" | "S" | "M" | "L" | "XL";
 
-export type ProductStatus = "available" | "reserved" | "sold";
+export type ProductStatus = "draft" | "available" | "reserved" | "sold";
 
 export type ShippingType = "standard_ship" | "hold_for_merge";
 
@@ -72,6 +72,8 @@ export type Product = {
   reserved_until: string | null;
   created_by: string | null;
   created_at: string;
+  source_ingestion_key?: string | null;
+  draft_review_notes?: string[];
 }
 
 export type Order = {
@@ -162,6 +164,53 @@ export type AdminAuditLog = {
   created_at: string;
 }
 
+export type ProductIngestionEvent = {
+  id: string;
+  product_id: string;
+  ingestion_key: string;
+  actor_id: string;
+  action: "draft_created" | "published";
+  details: Json;
+  created_at: string;
+}
+
+export type OpenbotSettings = {
+  id: boolean;
+  enabled: boolean;
+  min_images: number;
+  max_images: number;
+  require_price_source: boolean;
+  watch_folder: string;
+  review_folder: string;
+  completed_folder: string;
+  schedule_local: string;
+  timezone: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export type OpenbotPairing = {
+  id: string;
+  label: string;
+  token_hash: string;
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  last_used_at: string | null;
+}
+
+export type OpenbotIngestionRun = {
+  id: string;
+  pairing_id: string | null;
+  ingestion_key: string | null;
+  sku: string | null;
+  status: "created" | "duplicate" | "rejected" | "failed";
+  product_id: string | null;
+  message: string | null;
+  created_at: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -210,6 +259,8 @@ export interface Database {
           reserved_until?: string | null;
           created_by?: string | null;
           created_at?: string;
+          source_ingestion_key?: string | null;
+          draft_review_notes?: string[];
         };
         Update: {
           id?: string;
@@ -230,6 +281,8 @@ export interface Database {
           reserved_until?: string | null;
           created_by?: string | null;
           created_at?: string;
+          source_ingestion_key?: string | null;
+          draft_review_notes?: string[];
         };
         Relationships: [];
       };
@@ -307,6 +360,38 @@ export interface Database {
           details?: Json | null;
           created_at?: string;
         };
+        Relationships: [];
+      };
+      product_ingestion_events: {
+        Row: ProductIngestionEvent;
+        Insert: {
+          id?: string;
+          product_id: string;
+          ingestion_key: string;
+          actor_id: string;
+          action: ProductIngestionEvent["action"];
+          details?: Json;
+          created_at?: string;
+        };
+        Update: Partial<ProductIngestionEvent>;
+        Relationships: [];
+      };
+      openbot_settings: {
+        Row: OpenbotSettings;
+        Insert: Partial<OpenbotSettings>;
+        Update: Partial<OpenbotSettings>;
+        Relationships: [];
+      };
+      openbot_pairings: {
+        Row: OpenbotPairing;
+        Insert: Omit<OpenbotPairing, "id" | "created_at" | "revoked_at" | "last_used_at"> & { id?: string; created_at?: string; revoked_at?: string | null; last_used_at?: string | null };
+        Update: Partial<OpenbotPairing>;
+        Relationships: [];
+      };
+      openbot_ingestion_runs: {
+        Row: OpenbotIngestionRun;
+        Insert: { id?: string; pairing_id?: string | null; ingestion_key?: string | null; sku?: string | null; status: OpenbotIngestionRun["status"]; product_id?: string | null; message?: string | null; created_at?: string };
+        Update: Partial<OpenbotIngestionRun>;
         Relationships: [];
       };
       store_settings: {

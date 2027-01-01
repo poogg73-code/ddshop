@@ -54,8 +54,14 @@ export default function StorefrontCatalog({ initialProducts, settings }: Storefr
       if (active && profile?.is_active && (profile.role === "admin" || profile.role === "staff")) setStaffRole(profile.role);
     })();
     const channel = supabase.channel("storefront-products").on("postgres_changes", { event: "*", schema: "public", table: "products" }, (payload) => {
-      if (payload.eventType === "INSERT") setProducts((prev) => [payload.new as Product, ...prev]);
-      else if (payload.eventType === "UPDATE") setProducts((prev) => prev.map((item) => item.id === (payload.new as Product).id ? payload.new as Product : item));
+      if (payload.eventType === "INSERT") {
+        const product = payload.new as Product;
+        if (product.status !== "draft") setProducts((prev) => [product, ...prev.filter((item) => item.id !== product.id)]);
+      }
+      else if (payload.eventType === "UPDATE") {
+        const product = payload.new as Product;
+        setProducts((prev) => product.status === "draft" ? prev.filter((item) => item.id !== product.id) : prev.some((item) => item.id === product.id) ? prev.map((item) => item.id === product.id ? product : item) : [product, ...prev]);
+      }
       else if (payload.eventType === "DELETE") setProducts((prev) => prev.filter((item) => item.id !== (payload.old as { id: string }).id));
     }).subscribe();
     return () => { active = false; supabase.removeChannel(channel); };

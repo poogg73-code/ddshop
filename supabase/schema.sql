@@ -5,7 +5,7 @@ create type public.user_role as enum ('customer', 'staff', 'admin');
 create type public.product_style as enum ('korean', 'japanese', 'chinese');
 create type public.product_category as enum ('dress', 'top', 'skirt', 'pants', 'outerwear');
 create type public.product_size_label as enum ('F', 'S', 'M', 'L', 'XL');
-create type public.product_status as enum ('available', 'reserved', 'sold');
+create type public.product_status as enum ('draft', 'available', 'reserved', 'sold');
 create type public.shipping_type as enum ('standard_ship', 'hold_for_merge');
 create type public.payment_status as enum ('pending', 'verifying', 'paid', 'expired', 'cancelled');
 create type public.fulfillment_status as enum ('unfulfilled', 'packed', 'shipped');
@@ -41,6 +41,8 @@ create table public.products (
   reserved_until timestamptz,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
+  source_ingestion_key text unique,
+  draft_review_notes text[] not null default '{}',
   constraint products_reservation_consistency check (
     (status = 'reserved' and reserved_by is not null and reserved_until is not null)
     or (status <> 'reserved' and reserved_by is null and reserved_until is null)
@@ -95,6 +97,17 @@ create table public.admin_audit_logs (
   target_id text,
   details jsonb,
   created_at timestamptz not null default now()
+);
+
+create table public.product_ingestion_events (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  ingestion_key text not null,
+  actor_id uuid not null references auth.users(id) on delete restrict,
+  action text not null check (action in ('draft_created', 'published')),
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  unique (ingestion_key, action)
 );
 
 create index products_status_reservation_idx on public.products (status, reserved_until);
@@ -201,6 +214,7 @@ alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.admin_audit_logs enable row level security;
+alter table public.product_ingestion_events enable row level security;
 
 create policy profiles_read_self_or_staff on public.profiles for select to authenticated
   using (id = (select auth.uid()) or (select public.is_staff_or_admin()));
@@ -242,6 +256,12 @@ create policy audit_admin_read on public.admin_audit_logs for select to authenti
   using ((select public.is_admin()));
 create policy audit_admin_insert on public.admin_audit_logs for insert to authenticated
   with check ((select public.is_admin()) and actor_id = (select auth.uid()));
+
+create policy product_ingestion_events_staff_read on public.product_ingestion_events for select to authenticated
+  using ((select public.is_staff_or_admin()));
+create policy product_ingestion_events_staff_insert on public.product_ingestion_events for insert to authenticated
+  with check ((select public.is_staff_or_admin()) and actor_id = (select auth.uid()));
+grant select, insert on public.product_ingestion_events to authenticated;
 
 -- Do not expose privileged helpers or reservation maintenance to browser roles.
 revoke all on function public.handle_new_user() from public, anon, authenticated;
@@ -291,6 +311,67 @@ create table public.business_expenses (
   payment_method text not null default 'bank_transfer' check (payment_method in ('cash','bank_transfer','card','promptpay','other')),
   notes text, created_by uuid not null references auth.users(id) on delete restrict, created_at timestamptz not null default now()
 );
+
+-- OpenBot configuration and scoped machine pairings. Run migration
+-- supabase/openbot-admin-settings.sql after product-drafts.sql on existing DBs.
+create table public.openbot_settings (
+  id boolean primary key default true check (id),
+  enabled boolean not null default false,
+  min_images smallint not null default 2 check (min_images between 1 and 8),
+  max_images smallint not null default 8 check (max_images between 1 and 8),
+  require_price_source boolean not null default true,
+  watch_folder text not null default '01_INBOX',
+  review_folder text not null default '03_NEEDS_REVIEW',
+  completed_folder text not null default '02_DRAFT_CREATED',
+  schedule_local text not null default '08:30',
+  timezone text not null default 'Asia/Bangkok',
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  constraint openbot_image_range_valid check (min_images <= max_images)
+);
+insert into public.openbot_settings (id) values (true) on conflict (id) do nothing;
+
+create table public.openbot_pairings (
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  token_hash text not null unique,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  last_used_at timestamptz
+);
+create index openbot_pairings_active_idx on public.openbot_pairings (expires_at) where revoked_at is null;
+
+create table public.openbot_ingestion_runs (
+  id uuid primary key default gen_random_uuid(),
+  pairing_id uuid references public.openbot_pairings(id) on delete set null,
+  ingestion_key text,
+  sku text,
+  status text not null check (status in ('created', 'duplicate', 'rejected', 'failed')),
+  product_id uuid references public.products(id) on delete set null,
+  message text,
+  created_at timestamptz not null default now()
+);
+create index openbot_runs_created_idx on public.openbot_ingestion_runs (created_at desc);
+alter table public.openbot_settings enable row level security;
+alter table public.openbot_pairings enable row level security;
+alter table public.openbot_ingestion_runs enable row level security;
+create policy openbot_settings_admin_read on public.openbot_settings for select to authenticated
+  using ((select public.is_admin()));
+create policy openbot_settings_admin_write on public.openbot_settings for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy openbot_pairings_admin_read on public.openbot_pairings for select to authenticated
+  using ((select public.is_admin()));
+create policy openbot_pairings_admin_insert on public.openbot_pairings for insert to authenticated
+  with check ((select public.is_admin()) and created_by = (select auth.uid()));
+create policy openbot_pairings_admin_update on public.openbot_pairings for update to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy openbot_runs_admin_read on public.openbot_ingestion_runs for select to authenticated
+  using ((select public.is_admin()));
+grant select, insert, update on public.openbot_settings to authenticated;
+grant select, insert, update on public.openbot_pairings to authenticated;
+grant select on public.openbot_ingestion_runs to authenticated;
 create index orders_paid_at_idx on public.orders (paid_at desc) where payment_status = 'paid';
 create index business_expenses_date_idx on public.business_expenses (expense_date desc);
 alter table public.store_settings enable row level security;

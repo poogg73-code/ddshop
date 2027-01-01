@@ -3,14 +3,15 @@
 import { useState } from "react";
 import type { Database, Product, ProductCategory, ProductSizeLabel, ProductStyle } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
+import { STATUS_META } from "@/lib/product-labels";
 
 type Draft = {
   id?: string; sku: string; title: string; description: string; style: ProductStyle;
   category: ProductCategory; size_label: ProductSizeLabel; chest_inch: string;
   waist_inch: string; length_inch: string; condition_badge: string; price: string;
-  images: string[];
+  images: string[]; status: Product["status"]; source_ingestion_key: string | null; draft_review_notes: string[];
 };
-const blank: Draft = { sku: "", title: "", description: "", style: "korean", category: "dress", size_label: "F", chest_inch: "", waist_inch: "", length_inch: "", condition_badge: "", price: "", images: [] };
+const blank: Draft = { sku: "", title: "", description: "", style: "korean", category: "dress", size_label: "F", chest_inch: "", waist_inch: "", length_inch: "", condition_badge: "", price: "", images: [], status: "available", source_ingestion_key: null, draft_review_notes: [] };
 const styles: ProductStyle[] = ["korean", "japanese", "chinese"];
 const categories: ProductCategory[] = ["dress", "top", "skirt", "pants", "outerwear"];
 const sizes: ProductSizeLabel[] = ["F", "S", "M", "L", "XL"];
@@ -86,12 +87,12 @@ export function ProductManager({ products }: { products: Product[] }) {
   }
 
   function edit(product: Product) {
-    setDraft({ id: product.id, sku: product.sku, title: product.title, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: product.images });
+    setDraft({ id: product.id, sku: product.sku, title: product.title, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: product.images, status: product.status, source_ingestion_key: product.source_ingestion_key ?? null, draft_review_notes: product.draft_review_notes ?? [] });
     setFiles([]); setMessage(""); window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function duplicate(product: Product) {
     edit(product);
-    setDraft({ id: undefined, sku: nextSku(product.style, product.category, products), title: `${product.title} (สำเนา)`, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: [...product.images] });
+    setDraft({ id: undefined, sku: nextSku(product.style, product.category, products), title: `${product.title} (สำเนา)`, description: product.description ?? "", style: product.style, category: product.category, size_label: product.size_label, chest_inch: product.chest_inch?.toString() ?? "", waist_inch: product.waist_inch?.toString() ?? "", length_inch: product.length_inch?.toString() ?? "", condition_badge: product.condition_badge ?? "", price: product.price.toString(), images: [...product.images], status: "draft", source_ingestion_key: null, draft_review_notes: ["สำเนาสินค้า: ตรวจสภาพและข้อมูลก่อนเผยแพร่"] });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -101,11 +102,23 @@ export function ProductManager({ products }: { products: Product[] }) {
       const supabase = createClient();
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) throw new Error("กรุณาเข้าสู่ระบบใหม่");
-      const payload: Database["public"]["Tables"]["products"]["Insert"] = { sku: draft.sku.trim(), title: draft.title.trim(), description: draft.description.trim() || null, style: draft.style, category: draft.category, size_label: draft.size_label, chest_inch: draft.chest_inch ? Number(draft.chest_inch) : null, waist_inch: draft.waist_inch ? Number(draft.waist_inch) : null, length_inch: draft.length_inch ? Number(draft.length_inch) : null, condition_badge: draft.condition_badge.trim() || null, price: Number(draft.price), images: [...draft.images, ...uploaded], ...(draft.id ? { id: draft.id } : { created_by: user.id }) };
+      const payload: Database["public"]["Tables"]["products"]["Insert"] = { sku: draft.sku.trim(), title: draft.title.trim(), description: draft.description.trim() || null, style: draft.style, category: draft.category, size_label: draft.size_label, chest_inch: draft.chest_inch ? Number(draft.chest_inch) : null, waist_inch: draft.waist_inch ? Number(draft.waist_inch) : null, length_inch: draft.length_inch ? Number(draft.length_inch) : null, condition_badge: draft.condition_badge.trim() || null, price: Number(draft.price), images: [...draft.images, ...uploaded], status: draft.status, source_ingestion_key: draft.source_ingestion_key, draft_review_notes: draft.draft_review_notes, ...(draft.id ? { id: draft.id } : { created_by: user.id }) };
       const { error } = await supabase.from("products").upsert(payload);
       if (error) throw new Error(error.message);
       setMessage(draft.id ? "บันทึกสินค้าแล้ว" : "เพิ่มสินค้าแล้ว"); setDraft(blank); setFiles([]); window.location.reload();
     } catch (error) { setMessage(error instanceof Error ? error.message : "บันทึกไม่สำเร็จ"); }
+    finally { setBusy(false); }
+  }
+
+  async function publish(productId: string) {
+    if (!window.confirm("ยืนยันว่าตรวจรูป ราคา ไซส์ และตำหนิของสินค้านี้แล้ว และต้องการเผยแพร่ให้ลูกค้าเห็น?")) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(`/api/admin/products/drafts/${encodeURIComponent(productId)}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmed: true }) });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "เผยแพร่สินค้าไม่สำเร็จ");
+      window.location.reload();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "เผยแพร่สินค้าไม่สำเร็จ"); }
     finally { setBusy(false); }
   }
 
@@ -129,6 +142,6 @@ export function ProductManager({ products }: { products: Product[] }) {
         <div className="flex flex-wrap gap-3 sm:col-span-2"><button disabled={busy} className="rounded-xl bg-primary px-5 py-3 font-medium text-white disabled:opacity-50">{busy ? "กำลังบันทึก..." : draft.id ? "บันทึกการแก้ไข" : "เพิ่มสินค้า"}</button><button type="button" onClick={() => { setDraft(blank); setFiles([]); setMessage(""); }} className="rounded-xl border px-5 py-3">ล้างฟอร์ม</button></div>
       </form>
     </section>
-    <section><h2 className="mb-4 text-xl font-semibold">สินค้าล่าสุด ({products.length})</h2><div className="space-y-3">{products.map((p) => <article key={p.id} className="rounded-xl border border-stone-200 bg-card p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-xs text-stone-500">{p.sku} · {p.status}</p><h3 className="font-semibold">{p.title}</h3><p className="text-sm">฿{p.price.toLocaleString("th-TH")}</p></div><div className="flex shrink-0 flex-col gap-2"><button onClick={() => edit(p)} className="rounded-lg border px-3 py-1.5 text-sm">แก้ไข</button><button onClick={() => duplicate(p)} className="rounded-lg border border-primary/30 px-3 py-1.5 text-sm text-primary">Duplicate Product</button></div></div></article>)}{products.length === 0 && <p className="rounded-xl border bg-card p-5 text-sm text-stone-500">ยังไม่มีสินค้า</p>}</div></section>
+    <section><h2 className="mb-4 text-xl font-semibold">สินค้าล่าสุด ({products.length})</h2><div className="space-y-3">{products.map((p) => <article key={p.id} className="rounded-xl border border-stone-200 bg-card p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-xs text-stone-500">{p.sku} · <span className={`rounded-full px-2 py-0.5 ${STATUS_META[p.status].badgeClass}`}>{STATUS_META[p.status].label}</span></p><h3 className="font-semibold">{p.title}</h3><p className="text-sm">฿{p.price.toLocaleString("th-TH")}</p>{p.status === "draft" && p.draft_review_notes?.length ? <ul className="mt-2 list-inside list-disc text-xs text-amber-800">{p.draft_review_notes.map((note, index) => <li key={`${p.id}-${index}`}>{note}</li>)}</ul> : null}</div><div className="flex shrink-0 flex-col gap-2"><button onClick={() => edit(p)} className="rounded-lg border px-3 py-1.5 text-sm">แก้ไข</button><button onClick={() => duplicate(p)} className="rounded-lg border border-primary/30 px-3 py-1.5 text-sm text-primary">Duplicate Product</button>{p.status === "draft" && <button disabled={busy} onClick={() => publish(p.id)} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white disabled:opacity-50">ตรวจแล้ว · เผยแพร่</button>}</div></div></article>)}{products.length === 0 && <p className="rounded-xl border bg-card p-5 text-sm text-stone-500">ยังไม่มีสินค้า</p>}</div></section>
   </div>;
 }

@@ -15,6 +15,7 @@ export function AdminNavbar({ role }: { role: UserRole | null }) {
     ...(role === "admin" ? [
       { href: "/admin/staff", label: "จัดการพนักงาน" },
       { href: "/admin/settings", label: "ตั้งค่าร้าน" },
+      { href: "/admin/settings/openbot", label: "OpenBot" },
       { href: "/admin/finance", label: "การเงิน" },
       { href: "/admin/accounting", label: "บัญชี" },
       { href: "/admin/tax", label: "ภาษี" },
