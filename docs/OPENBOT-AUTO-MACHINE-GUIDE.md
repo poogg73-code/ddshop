@@ -212,7 +212,7 @@ $result | Format-List
 
 ## Deploy เมื่อเจอ 404
 
-Commit ของหน้า OpenBot เดิมถูก push ขึ้น `main` แล้วและ Cloudflare build ผ่าน แต่มี route อัปโหลด WebP เพิ่มเติมในคู่มือรุ่นล่าสุด ซึ่งต้อง build/push/deploy เพิ่ม ส่วน `npm run cf:deploy` ต้องการ Wrangler login/`CLOUDFLARE_API_TOKEN` ซึ่งยังไม่ได้ authorize ในเครื่องนี้ ดังนั้น production อาจยัง 404
+หน้า OpenBot, WebP upload route และคู่มือถูก push ขึ้น `main` แล้ว; `npm run cf:build` ผ่านและ manifest มี route ครบ แต่ `npm run cf:deploy` ต้องการ Wrangler login/`CLOUDFLARE_API_TOKEN` ซึ่งยังไม่ได้ authorize ในเครื่องนี้ ดังนั้น production อาจยัง 404
 
 ให้ Admin ทำอย่างใดอย่างหนึ่งบนเครื่องที่ deploy:
 
